@@ -1,0 +1,15 @@
+# 构建输出与依赖
+backend/target/
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 日志与临时文件
+*.log
+~$*
+.DS_Store
+Thumbs.db

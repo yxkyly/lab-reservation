@@ -1,0 +1,107 @@
+PASS 注册成功并默认分配 STUDENT 角色 | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'username': 'stu_492817', 'nickname': '测试学生'}})
+PASS 重复用户名注册返回 409 | (409, {'code': 409, 'message': '用户名已存在', 'data': None})
+PASS 密码不含数字被后端校验拦截（400） | (400, {'code': 400, 'message': '密码需为 6-20 位且同时包含字母和数字', 'data': None})
+PASS 密码长度不足被后端校验拦截（400） | (400, {'code': 400, 'message': '密码需为 6-20 位且同时包含字母和数字', 'data': None})
+PASS 用户名格式非法被拦截（400） | (400, {'code': 400, 'message': '用户名需为 4-20 位字母、数字或下划线', 'data': None})
+PASS 注册返回不含密码字段
+PASS 新注册用户可登录
+PASS 新用户 /me 只有 STUDENT 角色 | {'code': 200, 'message': 'success', 'data': {'id': 6, 'username': 'stu_492817', 'nickname': '测试学生', 'roles': ['STUDENT'], 'permissions': ['equipment:list', 'equipment:view', 'lab:list', 'lab:view', 'reservation:cancel', 'reservation:create', 'reservation:delete', 'reservation:list', 'reservation:update', 'reservation:view']}}
+PASS 密码错误返回 401 且提示统一 | (401, {'code': 401, 'message': '用户名或密码错误', 'data': None})
+PASS 用户不存在返回相同提示 | (401, {'code': 401, 'message': '用户名或密码错误', 'data': None})
+PASS admin 登录成功（SUPER_ADMIN） | 200
+PASS teacher 登录成功（LAB_TEACHER） | 200
+PASS keeper 登录成功（EQUIPMENT_ADMIN） | 200
+PASS student 登录成功（STUDENT） | 200
+PASS student2 登录成功（STUDENT） | 200
+PASS student /me 返回角色和权限列表 | ['STUDENT']
+PASS 未携带 Token 访问返回 401
+PASS 非法 Token 访问返回 401
+PASS student2 退出登录成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 退出后旧 Token 调用接口返回 401 | (401, {'code': 401, 'message': '未登录或登录已失效，请重新登录', 'data': None})
+PASS 退出后可重新登录并获得新 Token
+PASS 学生访问用户管理接口返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 学生调用审核接口返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 学生新增实验室返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 学生删除设备返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 老师访问用户管理接口返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 老师办理领用返回 403（无 reservation:use） | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 老师新增设备返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 设备管理员删除他人预约单返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 学生查看他人预约单详情返回 403 | (403, {'code': 403, 'message': '无权查看他人的预约单', 'data': None})
+PASS 学生修改他人预约单返回 403 | (403, {'code': 403, 'message': '只能修改自己的预约单', 'data': None})
+PASS 学生取消他人预约单返回 403 | (403, {'code': 403, 'message': '只能取消自己的预约单', 'data': None})
+PASS 学生删除他人预约单返回 403 | (403, {'code': 403, 'message': '只能删除自己的预约单', 'data': None})
+PASS 学生列表只能看到自己的预约单 | [4, 3, 2, 1]
+PASS 预约单分页：size=2 返回 2 条且 total=5 | 5
+PASS 预约单按状态筛选 APPROVED | 1
+PASS 预约单关键字搜索（设备名称 GPU） | 2
+PASS 设备按实验室+状态筛选并分页 | 2
+PASS 设备关键字搜索+分页 size=1 | 2
+PASS 用户分页关键字+状态筛选 | 2
+PASS 学生提交预约成功（PENDING） | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 5, 'equipmentCode': 'EQ-NET-002', 'equipmentName': '无线网络测试仪', 'labId': 2, 'labName': '计算机网络实验室', 'startTime': '2027-02-01 09:00:00', 'endTime': '2027-02-01 11:00:00', 'purpose': '自动测试预约', 'status': 'PENDING', 'statusText': '待审核', 'reviewerId': None, 'reviewerName': None, 'reviewComment': None, 'reviewTime': None, 'createdAt': '2026-12-29 05:20:19', 'updatedAt': '2026-12-29 05:20:19'}})
+PASS 同一设备时间重叠的预约被拒绝（409） | (409, {'code': 409, 'message': '该设备在所选时间段内已被预约，请更换时间或设备', 'data': None})
+PASS 结束时间早于开始时间被拒绝（400） | (400, {'code': 400, 'message': '结束时间必须晚于开始时间', 'data': None})
+PASS 开始时间早于当前时间被拒绝（400） | (400, {'code': 400, 'message': '结束时间必须晚于当前时间', 'data': None})
+PASS 维修中的设备不可预约（409） | (409, {'code': 409, 'message': '设备正在维修中，暂不可预约', 'data': None})
+PASS 参数校验：空请求体返回 400 | (400, {'code': 400, 'message': '设备不能为空', 'data': None})
+PASS 学生修改本人待审核预约成功 | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 5, 'equipmentCode': 'EQ-NET-002', 'equipmentName': '无线网络测试仪', 'labId': 2, 'labName': '计算机网络实验室', 'startTime': '2027-02-01 14:00:00', 'endTime': '2027-02-01 16:00:00', 'purpose': '自动测试预约（已修改）', 'status': 'PENDING', 'statusText': '待审核', 'reviewerId': None, 'reviewerName': None, 'reviewComment': None, 'reviewTime': None, 'createdAt': '2026-12-29 05:20:19', 'updatedAt': '2026-12-29 05:20:19'}})
+PASS 非法跳转：PENDING 直接领用被拒绝（409） | (409, {'code': 409, 'message': '当前状态[待审核]不允许领用，只有已通过的预约单可以办理领用', 'data': None})
+PASS 非法跳转：PENDING 直接归还被拒绝（409） | (409, {'code': 409, 'message': '当前状态[待审核]不允许归还，只有使用中的预约单可以办理归还', 'data': None})
+PASS 设备管理员无权审核（403） | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 老师审核通过（PENDING → APPROVED） | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 5, 'equipmentCode': 'EQ-NET-002', 'equipmentName': '无线网络测试仪', 'labId': 2, 'labName': '计算机网络实验室', 'startTime': '2027-02-01 14:00:00', 'endTime': '2027-02-01 16:00:00', 'purpose': '自动测试预约（已修改）', 'status': 'APPROVED', 'statusText': '已通过', 'reviewerId': 2, 'reviewerName': '王老师', 'reviewComment': '同意使用', 'reviewTime': '2026-12-29 05:20:19', 'createdAt': '2026-12-29 05:20:19', 'updatedAt': '2026-12-29 05:20:20'}})
+PASS 重复审核被拒绝（409） | (409, {'code': 409, 'message': '当前状态[已通过]不允许审核，只有待审核的预约单可以审核', 'data': None})
+PASS 已通过的预约单不允许再修改（409） | (409, {'code': 409, 'message': '当前状态[已通过]不允许修改，只有待审核的预约单可以修改', 'data': None})
+PASS 已通过的预约单不允许删除（409） | (409, {'code': 409, 'message': '当前状态[已通过]不允许删除，只有待审核的预约单可以删除', 'data': None})
+PASS 非法跳转：APPROVED 直接归还被拒绝（409） | (409, {'code': 409, 'message': '当前状态[已通过]不允许归还，只有使用中的预约单可以办理归还', 'data': None})
+PASS 设备管理员办理领用（APPROVED → IN_USE） | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 5, 'equipmentCode': 'EQ-NET-002', 'equipmentName': '无线网络测试仪', 'labId': 2, 'labName': '计算机网络实验室', 'startTime': '2027-02-01 14:00:00', 'endTime': '2027-02-01 16:00:00', 'purpose': '自动测试预约（已修改）', 'status': 'IN_USE', 'statusText': '使用中', 'reviewerId': 2, 'reviewerName': '王老师', 'reviewComment': '同意使用', 'reviewTime': '2026-12-29 05:20:20', 'createdAt': '2026-12-29 05:20:19', 'updatedAt': '2026-12-29 05:20:19'}})
+PASS 领用后设备状态变为 IN_USE | IN_USE
+PASS 使用中的预约单不允许取消（409） | (409, {'code': 409, 'message': '当前状态[使用中]不允许取消，只有待审核或已通过的预约单可以取消', 'data': None})
+PASS 设备管理员办理归还（IN_USE → COMPLETED） | (200, {'code': 200, 'message': 'success', 'data': {'id': 6, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 5, 'equipmentCode': 'EQ-NET-002', 'equipmentName': '无线网络测试仪', 'labId': 2, 'labName': '计算机网络实验室', 'startTime': '2027-02-01 14:00:00', 'endTime': '2027-02-01 16:00:00', 'purpose': '自动测试预约（已修改）', 'status': 'COMPLETED', 'statusText': '已完成', 'reviewerId': 2, 'reviewerName': '王老师', 'reviewComment': '同意使用', 'reviewTime': '2026-12-29 05:20:20', 'createdAt': '2026-12-29 05:20:19', 'updatedAt': '2026-12-29 05:20:19'}})
+PASS 归还后设备状态恢复 AVAILABLE | AVAILABLE
+PASS 已完成的预约单不允许取消（409） | (409, {'code': 409, 'message': '当前状态[已完成]不允许取消，只有待审核或已通过的预约单可以取消', 'data': None})
+PASS 学生取消本人待审核预约（PENDING → CANCELLED） | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 6, 'equipmentCode': 'EQ-EMB-001', 'equipmentName': '嵌入式开发实验箱', 'labId': 3, 'labName': '嵌入式系统实验室', 'startTime': '2027-02-03 09:00:00', 'endTime': '2027-02-03 11:00:00', 'purpose': '待取消预约', 'status': 'CANCELLED', 'statusText': '已取消', 'reviewerId': None, 'reviewerName': None, 'reviewComment': None, 'reviewTime': None, 'createdAt': '2026-12-29 05:20:20', 'updatedAt': '2026-12-29 05:20:20'}})
+PASS 已取消的预约单不允许审核（409） | (409, {'code': 409, 'message': '当前状态[已取消]不允许审核，只有待审核的预约单可以审核', 'data': None})
+PASS 老师驳回预约（PENDING → REJECTED） | (200, {'code': 200, 'message': 'success', 'data': {'id': 8, 'userId': 4, 'username': 'student', 'nickname': '张三', 'equipmentId': 6, 'equipmentCode': 'EQ-EMB-001', 'equipmentName': '嵌入式开发实验箱', 'labId': 3, 'labName': '嵌入式系统实验室', 'startTime': '2027-02-04 09:00:00', 'endTime': '2027-02-04 11:00:00', 'purpose': '待驳回预约', 'status': 'REJECTED', 'statusText': '已驳回', 'reviewerId': 2, 'reviewerName': '王老师', 'reviewComment': '时间不合适', 'reviewTime': '2026-12-29 05:20:20', 'createdAt': '2026-12-29 05:20:20', 'updatedAt': '2026-12-29 05:20:20'}})
+PASS 已驳回的预约单不允许删除（409） | (409, {'code': 409, 'message': '当前状态[已驳回]不允许删除，只有待审核的预约单可以删除', 'data': None})
+PASS 学生删除本人待审核预约成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 删除后预约单不存在（404） | (404, {'code': 404, 'message': '预约单不存在', 'data': None})
+PASS 修改权限前学生新增实验室 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 管理员给 STUDENT 角色增加 lab:create 权限 | 200
+PASS 权限修改后学生（未重新登录）立即可以新增实验室 | (200, {'code': 200, 'message': 'success', 'data': {'id': 4, 'name': '测试实验室492817', 'location': '实训楼C101', 'capacity': 20, 'description': '权限即时生效', 'createdAt': '2026-12-29 05:20:20', 'updatedAt': '2026-12-29 05:20:20'}})
+PASS 管理员收回 STUDENT 的 lab:create 权限 | 200
+PASS 权限收回后学生新增实验室重新返回 403 | (403, {'code': 403, 'message': '无权限访问该资源', 'data': None})
+PASS 管理员删除测试实验室成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 管理员新增角色成功 | (200, {'code': 200, 'message': 'success', 'data': {'id': 5, 'code': 'ASSISTANT_4928', 'name': '助教', 'description': '临时角色', 'permissions': [{'id': 24, 'code': 'reservation:list', 'name': '预约单列表', 'description': None}, {'id': 25, 'code': 'reservation:view', 'name': '预约单详情', 'description': None}], 'createdAt': '2026-12-29 05:20:20'}})
+PASS 管理员修改角色成功 | (200, {'code': 200, 'message': 'success', 'data': {'id': 5, 'code': 'ASSISTANT_4928', 'name': '助教（已修改）', 'description': '临时角色', 'permissions': [{'id': 24, 'code': 'reservation:list', 'name': '预约单列表', 'description': None}, {'id': 25, 'code': 'reservation:view', 'name': '预约单详情', 'description': None}], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 管理员给角色分配权限成功 | (200, {'code': 200, 'message': 'success', 'data': {'id': 5, 'code': 'ASSISTANT_4928', 'name': '助教（已修改）', 'description': '临时角色', 'permissions': [{'id': 14, 'code': 'lab:list', 'name': '实验室列表', 'description': None}, {'id': 15, 'code': 'lab:view', 'name': '实验室详情', 'description': None}, {'id': 24, 'code': 'reservation:list', 'name': '预约单列表', 'description': None}, {'id': 25, 'code': 'reservation:view', 'name': '预约单详情', 'description': None}], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 管理员删除空角色成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 删除仍有用户的角色被拒绝（409） | (409, {'code': 409, 'message': '该角色下还有用户，无法删除，请先解除用户与该角色的关联', 'data': None})
+PASS 内置角色 SUPER_ADMIN 不允许删除（400） | (400, {'code': 400, 'message': '内置角色 SUPER_ADMIN 不允许删除', 'data': None})
+PASS 管理员新增用户（分配 LAB_TEACHER 角色） | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师', 'email': 't@lab.edu.cn', 'status': 1, 'roles': ['LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:20'}})
+PASS 管理员修改用户信息 | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师改', 'email': 't2@lab.edu.cn', 'status': 1, 'roles': ['LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 管理员给用户分配多个角色 | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师改', 'email': 't2@lab.edu.cn', 'status': 1, 'roles': ['EQUIPMENT_ADMIN', 'LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 管理员查询用户详情 | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师改', 'email': 't2@lab.edu.cn', 'status': 1, 'roles': ['EQUIPMENT_ADMIN', 'LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 管理员禁用用户 | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师改', 'email': 't2@lab.edu.cn', 'status': 0, 'roles': ['EQUIPMENT_ADMIN', 'LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 被禁用用户登录被拒绝（403） | (403, {'code': 403, 'message': '账号已被禁用，请联系管理员', 'data': None})
+PASS 管理员重新启用用户 | (200, {'code': 200, 'message': 'success', 'data': {'id': 7, 'username': 'staff_492817', 'nickname': '新老师改', 'email': 't2@lab.edu.cn', 'status': 1, 'roles': ['EQUIPMENT_ADMIN', 'LAB_TEACHER'], 'createdAt': '2026-12-29 05:20:21'}})
+PASS 不能删除当前登录用户（400） | (400, {'code': 400, 'message': '不能删除当前登录用户', 'data': None})
+PASS 管理员删除无预约记录的用户成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 删除有预约记录的用户被拒绝（409） | (409, {'code': 409, 'message': '该用户存在预约记录，无法删除', 'data': None})
+PASS 管理员新增实验室 | (200, {'code': 200, 'message': 'success', 'data': {'id': 5, 'name': '临时实验室492817', 'location': '实训楼D101', 'capacity': 25, 'description': 'CRUD 测试', 'createdAt': '2026-12-29 05:20:21', 'updatedAt': '2026-12-29 05:20:21'}})
+PASS 管理员修改实验室 | (200, {'code': 200, 'message': 'success', 'data': {'id': 5, 'name': '临时实验室492817', 'location': '实训楼D102', 'capacity': 30, 'description': '已修改', 'createdAt': '2026-12-29 05:20:21', 'updatedAt': '2026-12-29 05:20:21'}})
+PASS 实验室名称重复被拒绝（409） | (409, {'code': 409, 'message': '实验室名称已存在', 'data': None})
+PASS 实验室参数校验失败（400） | (400, {'code': 400, 'message': '实验室名称不能为空', 'data': None})
+PASS 删除仍有设备的实验室被拒绝（409） | (409, {'code': 409, 'message': '该实验室下还有设备，无法删除', 'data': None})
+PASS 设备管理员新增设备 | (200, {'code': 200, 'message': 'success', 'data': {'id': 8, 'labId': 5, 'labName': '临时实验室492817', 'code': 'EQ-T-492817', 'name': '测试设备', 'model': 'T-100', 'status': 'AVAILABLE', 'createdAt': '2026-12-29 05:20:21', 'updatedAt': '2026-12-29 05:20:21'}})
+PASS 设备管理员修改设备 | (200, {'code': 200, 'message': 'success', 'data': {'id': 8, 'labId': 5, 'labName': '临时实验室492817', 'code': 'EQ-T-492817', 'name': '测试设备（改）', 'model': 'T-200', 'status': 'MAINTENANCE', 'createdAt': '2026-12-29 05:20:21', 'updatedAt': '2026-12-29 05:20:21'}})
+PASS 设备编号重复被拒绝（409） | (409, {'code': 409, 'message': '设备编号已存在', 'data': None})
+PASS 删除仍有设备的实验室被拒绝（409） | (409, {'code': 409, 'message': '该实验室下还有设备，无法删除', 'data': None})
+PASS 设备管理员删除设备 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 删除空实验室成功 | (200, {'code': 200, 'message': 'success', 'data': None})
+PASS 删除有预约记录的设备被拒绝（409） | (409, {'code': 409, 'message': '该设备存在预约记录，无法删除', 'data': None})
+PASS 访问不存在的资源返回 404 | (404, {'code': 404, 'message': '实验室不存在', 'data': None})
+PASS 不存在的接口返回 404 JSON | (404, {'code': 404, 'message': '请求的资源不存在', 'data': None})
+PASS 不支持的请求方法返回 405 | (405, {'code': 405, 'message': '不支持的请求方法：PATCH', 'data': None})
+PASS 清理测试注册用户 | (200, {'code': 200, 'message': 'success', 'data': None})
+
+===== 共 105 项，通过 105 项，失败 0 项 =====
